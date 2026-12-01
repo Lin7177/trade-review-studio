@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicDirectory = path.join(root, "public");
+const clientDirectory = path.join(root, "dist", "client");
 const args = process.argv.slice(2);
 const port = parsePort(args) ?? parseNumericPort(process.env.PORT) ?? 3000;
 const host = parseOption(args, "--hostname") ?? process.env.HOST ?? "127.0.0.1";
@@ -32,7 +33,7 @@ vinext.once("exit", (code, signal) => {
   if (!stopping) {
     console.error(`[trade-review] vinext exited (${signal ?? code ?? "unknown"})`);
     process.exitCode = typeof code === "number" ? code : 1;
-    server.close();
+    if (server) server.close();
   }
 });
 
@@ -119,24 +120,29 @@ async function servePublicFile(incoming, response) {
     response.end("Bad Request");
     return true;
   }
-  const candidate = path.resolve(publicDirectory, `.${decodedPathname}`);
-  const relative = path.relative(publicDirectory, candidate);
-  if (relative.startsWith("..") || path.isAbsolute(relative)) return false;
-  try {
-    const details = await stat(candidate);
-    if (!details.isFile()) return false;
-    response.writeHead(200, {
-      "Cache-Control": "no-cache",
-      "Content-Length": String(details.size),
-      "Content-Type": contentType(path.extname(candidate)),
-    });
-    if (incoming.method === "HEAD") response.end();
-    else createReadStream(candidate).pipe(response);
-    return true;
-  } catch (error) {
-    if (error?.code === "ENOENT") return false;
-    throw error;
+  const directories = decodedPathname.startsWith("/assets/")
+    ? [clientDirectory, publicDirectory]
+    : [publicDirectory];
+  for (const directory of directories) {
+    const candidate = path.resolve(directory, `.${decodedPathname}`);
+    const relative = path.relative(directory, candidate);
+    if (relative.startsWith("..") || path.isAbsolute(relative)) continue;
+    try {
+      const details = await stat(candidate);
+      if (!details.isFile()) continue;
+      response.writeHead(200, {
+        "Cache-Control": "no-cache",
+        "Content-Length": String(details.size),
+        "Content-Type": contentType(path.extname(candidate)),
+      });
+      if (incoming.method === "HEAD") response.end();
+      else createReadStream(candidate).pipe(response);
+      return true;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+    }
   }
+  return false;
 }
 
 function proxyToVinext(incoming, response) {

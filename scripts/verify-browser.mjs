@@ -40,7 +40,8 @@ try {
   if (gen.error) throw gen.error;
   assert.equal(gen.status, 0, "fixture generation");
   run(python, ["-m", "evidence_service.server"]);
-  run(process.execPath, ["node_modules/vinext/dist/cli.js", "dev"]);
+  run(process.execPath, process.env.SMOKE_PRODUCTION === "1"
+    ? ["scripts/start-production.mjs"] : ["node_modules/vinext/dist/cli.js", "dev"]);
   await Promise.all([ready("http://127.0.0.1:43121/health"), ready("http://localhost:3000")]);
   const result = spawnSync(process.execPath, ["scripts/browser-smoke.mjs"], { cwd:root, stdio:"inherit",
     env:{ ...process.env, SMOKE_URL:"http://localhost:3000", SMOKE_REPORT:path.join(scratch, "report") } });

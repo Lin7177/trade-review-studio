@@ -29,3 +29,8 @@ jobs:
       - run: python -m pytest evidence_service/tests -q
       - if: runner.os == 'Linux'
         run: node scripts/verify-browser.mjs
+      - if: runner.os == 'Linux'
+        name: Browser acceptance against production build
+        env:
+          SMOKE_PRODUCTION: '1'
+        run: node scripts/verify-browser.mjs
