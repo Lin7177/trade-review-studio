@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="430" viewBox="0 0 480 430" role="img" aria-labelledby="title desc" font-family="Microsoft YaHei, PingFang SC, sans-serif">
   <title id="title">自主量化研究蓝图 · 研究循环</title>
-  <desc id="desc">研究者先定义问题、约束与验收。沿顺时针方向，研究 Agent 提出假设，开发 Agent 实现策略与实验，执行回测并记录结果，Trade Review Studio 按统一口径复盘，研究者与审查 Agent 核查证据，形成新的实验假设，再由研究 Agent 开始下一轮。高亮节点为已实现的工作站。</desc>
+  <desc id="desc">研究者先定义问题、约束与验收。沿顺时针方向，研究 Agent 提出假设，开发 Agent 实现策略与实验，执行回测并记录结果，Trade Review Studio 按统一口径复盘，审查 Agent 核查证据，研究 Agent 形成下一轮假设。高亮节点为已实现的工作站。</desc>
   <defs>
     <marker id="tip" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 6.5 4 1 7" fill="none" stroke="#a5bbc2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
     <style>
@@ -30,7 +30,7 @@
   <text x="278" y="345" font-size="13.5" font-weight="600" fill="#173e35">Trade Review Studio</text>
   <text x="278" y="371" font-size="18" font-weight="700" fill="#0d3029">标准化复盘</text><text x="396" y="369" font-size="13" font-weight="600" fill="#173e35">已实现</text>
   <rect class="node" x="22" y="321" width="186" height="65" rx="5"/>
-  <text class="role" x="36" y="345">研究者与审查 Agent</text><text class="action" x="36" y="371">核查证据</text>
+  <text class="role" x="36" y="345">审查 Agent</text><text class="action" x="36" y="371">核查证据</text>
   <rect class="node" x="22" y="221" width="186" height="65" rx="5"/>
-  <text class="role" x="36" y="245">下一轮实验</text><text class="action" x="36" y="271">形成新假设</text>
+  <text class="role" x="36" y="245">研究 Agent</text><text class="action" x="36" y="271">形成下一轮假设</text>
 </svg>
