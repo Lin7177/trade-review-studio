@@ -52,6 +52,9 @@ __pycache__/
 /tsconfig.tsbuildinfo
 /.venv*/
 /test-results/
+/.pytest-temp*/
+/.cli-verify/
+/examples/synthetic-report/report/back_diag/parquet_v2/
 /examples/synthetic-report/generated/
 *.duckdb
 *.duckdb.wal

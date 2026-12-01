@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "strategy_id": "cb_intraday_rank_t0",
+  "case_id": "synthetic-full-cut-only-20261021",
+  "diag_complete": true,
+  "reduce_eval_mode": "cut_only",
+  "catalog_path": "../market_catalog/min01",
+  "active_reduce_policy": "absolute_stop",
+  "policy_version": "synthetic-1",
+  "policy_params": {
+    "loss_threshold": -0.015,
+    "minimum_liquidity": 0.15
+  },
+  "files": [
+    {"name": "node_decision_events.jsonl", "event_type": "node", "rows": 18},
+    {"name": "instrument_decision_events.jsonl", "event_type": "instrument", "rows": 1},
+    {"name": "entry_lot_events.jsonl", "event_type": "entry_lot", "rows": 1},
+    {"name": "position_episode_events.jsonl", "event_type": "position_episode", "rows": 1},
+    {"name": "reduce_evaluation_events.jsonl", "event_type": "reduce", "rows": 1},
+    {"name": "order_fill_events.jsonl", "event_type": "order_fill", "rows": 2},
+    {"name": "order_fill_filled_events.jsonl", "event_type": "order_fill_filled", "rows": 2},
+    {"name": "eod_events.jsonl", "event_type": "eod", "rows": 1}
+  ]
+}
