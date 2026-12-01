@@ -29,6 +29,12 @@ function direction(position: number): "long" | "short" {
   return position >= 0 ? "long" : "short";
 }
 
+function remainingCycle(active: ActiveCycle | null): IncompleteCycle | undefined {
+  if (!active) return undefined;
+  const { id, instrumentId, direction, startTime, position, fills } = active;
+  return { id, instrumentId, direction, startTime, position, fills, complete: false };
+}
+
 export function reconstructRoundTrips(trades: Trade[]): ReconstructionResult {
   const grouped = new Map<string, Trade[]>();
   trades.forEach((trade) => {
@@ -132,17 +138,8 @@ export function reconstructRoundTrips(trades: Trade[]): ReconstructionResult {
       }
     });
 
-    if (active) {
-      incomplete.push({
-        id: active.id,
-        instrumentId,
-        direction: active.direction,
-        startTime: active.startTime,
-        position: active.position,
-        fills: active.fills,
-        complete: false,
-      });
-    }
+    const remaining = remainingCycle(active);
+    if (remaining) incomplete.push(remaining);
   });
 
   cycles.sort(

@@ -36,6 +36,16 @@ def _get_json(base_url: str, path: str) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
+def test_generator_preserves_existing_report(tmp_path: Path):
+    report = tmp_path / "report"
+    report.mkdir()
+    existing = report / "account_trade.csv"
+    existing.write_text("original", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        _load_generator().build_fixture(tmp_path)
+    assert existing.read_text(encoding="utf-8") == "original"
+
+
 def test_generator_builds_full_report_and_real_min01_episode(tmp_path: Path):
     generator = _load_generator()
     result = generator.build_fixture(tmp_path / "generated")

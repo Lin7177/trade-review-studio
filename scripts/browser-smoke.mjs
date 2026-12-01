@@ -1,6 +1,6 @@
 // Run against an already started local workstation. SMOKE_REPORT enables the deep-evidence path.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
@@ -36,6 +36,11 @@ try {
   await drawer.waitFor();
   assert.equal(await drawer.locator(".episode-fill").count(), 2);
   assert.match(await drawer.innerText(), /证据边界/);
+  if (process.env.SMOKE_SCREENSHOTS) {
+    // Only the deterministic CSV drawer; never capture a user report/path.
+    await mkdir(process.env.SMOKE_SCREENSHOTS, { recursive: true });
+    await drawer.screenshot({ path: path.join(process.env.SMOKE_SCREENSHOTS, "synthetic-episode.png"), animations: "disabled" });
+  }
   await drawer.locator("header button").click();
   assert.deepEqual(evidenceRequests, [], "CSV-only mode must not require a local evidence service");
   console.log("PASS sample → import CSV → five paths → T3 Episode and two fills (no evidence requests)");
@@ -49,6 +54,14 @@ try {
     if (await t3.getAttribute("aria-pressed") !== "true") await t3.click();
     await page.locator(".single-t3-ready").waitFor();
     assert.match(await page.locator(".single-t3-ready").innerText(), /证据覆盖与缺口/);
+    const matched = page.locator(".single-t3-ready .strategy-table tbody tr").filter({ hasText:"999991" });
+    await matched.first().waitFor();
+    const rowText = await matched.first().innerText();
+    assert.match(rowText, /13:01/);
+    assert.match(rowText, /13:03/);
+    const cells = await matched.first().locator("td").allTextContents();
+    assert.equal(cells[4].trim(), "-1.0%");
+    assert.equal(cells[5].trim(), "1.0%");
     console.log("PASS report import → structural diagnostics → reconciled T3 and market evidence");
   }
   assert.deepEqual(errors, []);

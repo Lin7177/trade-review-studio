@@ -79,7 +79,7 @@ export function parseAccountTradeCsv(csvText: string): ParsedTrades {
 
   const trades: Trade[] = [];
   const issues: TradeIssue[] = parsed.errors.map((error) => ({
-    rowNumber: error.row + 2,
+    rowNumber: error.row === undefined ? 1 : error.row + 2,
     message: error.message,
   }));
 

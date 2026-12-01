@@ -57,7 +57,8 @@ def _copy_text_report(output_dir: Path) -> Path:
     if not SOURCE_REPORT.is_dir():
         raise FileNotFoundError(f"checked-in synthetic report is missing: {SOURCE_REPORT}")
     report_dir = output_dir / "report"
-    report_dir.mkdir(parents=True, exist_ok=True)
+    # A user may point --output at a folder containing their own report.
+    report_dir.mkdir(parents=True, exist_ok=False)
     for source in SOURCE_REPORT.rglob("*"):
         if source.is_dir():
             continue
@@ -138,8 +139,10 @@ def build_fixture(output_dir: str | Path, *, compact: bool = True) -> dict[str, 
     """Create a complete synthetic report and return its important paths."""
 
     output = Path(output_dir).expanduser().resolve()
-    if output == SOURCE_REPORT.resolve():
-        raise ValueError("output must not overwrite the checked-in source report")
+    if output.is_relative_to(SOURCE_REPORT.resolve()):
+        raise ValueError("output must be outside the checked-in source report")
+    if (output / "report").exists():
+        raise FileExistsError("report already exists; reuse it or choose a fresh --output directory")
     output.mkdir(parents=True, exist_ok=True)
     report_dir = _copy_text_report(output)
     catalog_root = _write_min01_catalog(report_dir)

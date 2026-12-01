@@ -1,2 +1,2 @@
-{"trade_date":"2026-10-21","instrument_id":"999991.SZ","order_id":"order-entry-001","state":"SUBMITTED","side":"BUY","source_type":"entry","submit_ts":"2026-10-21 13:01:00","intended_qty":100}
-{"trade_date":"2026-10-21","instrument_id":"999991.SZ","order_id":"order-reduce-001","state":"SUBMITTED","side":"SELL","source_type":"reduce","submit_ts":"2026-10-21 13:02:00","intended_qty":100}
+{"trade_date":"2026-10-21","instrument_id":"999991.SZ","order_id":"order-entry-001","state":"SUBMITTED","side":"BUY","source_type":"entry","submit_ts":"2026-10-21 13:01:00","intended_qty":100,"synthetic":true}
+{"trade_date":"2026-10-21","instrument_id":"999991.SZ","order_id":"order-reduce-001","state":"SUBMITTED","side":"SELL","source_type":"reduce","submit_ts":"2026-10-21 13:02:00","intended_qty":100,"synthetic":true}

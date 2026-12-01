@@ -1,1 +1,1 @@
-{"trade_date":"2026-10-21","instrument_id":"999991.SZ","position_episode_id":"episode-001","event_type":"FULL_CLOSE","close_kind":"FULL_CLOSE","ts":"2026-10-21 13:03:00","lots":["lot-001"]}
+{"trade_date":"2026-10-21","instrument_id":"999991.SZ","position_episode_id":"episode-001","event_type":"FULL_CLOSE","close_kind":"FULL_CLOSE","ts":"2026-10-21 13:03:00","lots":["lot-001"],"synthetic":true}

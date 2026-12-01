@@ -7,7 +7,7 @@ import os
 import shutil
 import uuid
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -17,6 +17,13 @@ import pyarrow.parquet as pq
 
 class CompactionError(RuntimeError):
     pass
+
+
+SUPPORTED_EVENT_TYPES = frozenset({
+    "node", "instrument", "entry_lot", "position_episode", "reduce",
+    "order_fill", "order_fill_filled", "eod",
+})
+UNKNOWN_TRADE_DATE = "__unknown__"
 
 
 def _sha256(path: Path) -> str:
@@ -72,21 +79,79 @@ def _batches(path: Path, batch_rows: int) -> Iterable[tuple[int, list[dict[str, 
 
 
 def _event_sources(diag_dir: Path, manifest: dict[str, Any]) -> list[dict[str, Any]]:
-    sources = [dict(item) for item in manifest.get("files", [])]
+    raw_sources = manifest.get("files", [])
+    if not isinstance(raw_sources, list):
+        raise CompactionError("diagnostic manifest files must be a list")
+    sources: list[dict[str, Any]] = []
+    diag_root = diag_dir.resolve()
+    for item in raw_sources:
+        if not isinstance(item, dict):
+            raise CompactionError("diagnostic manifest file entries must be objects")
+        source = dict(item)
+        name = source.get("name")
+        if not isinstance(name, str) or not name.strip():
+            raise CompactionError("diagnostic source name is missing")
+        name = name.strip()
+        source_path = Path(name)
+        if (
+            source_path.is_absolute()
+            or "/" in name
+            or "\\" in name
+            or source_path.name != name
+            or source_path.suffix.lower() != ".jsonl"
+        ):
+            raise CompactionError(f"diagnostic source name must be a JSONL basename: {name!r}")
+        event_type = source.get("event_type")
+        if not isinstance(event_type, str) or event_type not in SUPPORTED_EVENT_TYPES:
+            raise CompactionError(f"unsupported diagnostic event_type: {event_type!r}")
+        resolved = (diag_dir / name).resolve()
+        if resolved.parent != diag_root:
+            raise CompactionError(f"diagnostic source escapes back_diag: {name!r}")
+        source["path"] = resolved
+        sources.append(source)
     filled = manifest.get("order_fill_filled_file") or {}
+    if not isinstance(filled, dict):
+        raise CompactionError("order_fill_filled_file must be an object")
     filled_name = filled.get("name")
     if filled_name and not any(item.get("name") == filled_name for item in sources):
+        if (
+            not isinstance(filled_name, str)
+            or Path(filled_name).is_absolute()
+            or "/" in filled_name
+            or "\\" in filled_name
+            or Path(filled_name).name != filled_name
+            or Path(filled_name).suffix.lower() != ".jsonl"
+        ):
+            raise CompactionError(f"diagnostic source name must be a JSONL basename: {filled_name!r}")
+        resolved = (diag_dir / filled_name).resolve()
+        if resolved.parent != diag_root:
+            raise CompactionError(f"diagnostic source escapes back_diag: {filled_name!r}")
         sources.append({
             "name": filled_name,
             "event_type": "order_fill_filled",
             "rows": filled.get("rows"),
+            "path": resolved,
         })
     for source in sources:
-        path = diag_dir / str(source.get("name", ""))
+        path = source["path"]
         if not path.is_file():
             raise CompactionError(f"missing diagnostic source: {path.name}")
-        source["path"] = path
     return sources
+
+
+def _partition_trade_date(value: Any) -> str:
+    """Return a safe ISO date partition, retaining unknown evidence safely."""
+
+    if value is None or not str(value).strip():
+        return UNKNOWN_TRADE_DATE
+    raw = str(value).strip()
+    try:
+        parsed = date.fromisoformat(raw)
+    except ValueError as exc:
+        raise CompactionError(f"invalid trade_date partition: {raw!r}") from exc
+    if parsed.isoformat() != raw:
+        raise CompactionError(f"invalid trade_date partition: {raw!r}")
+    return raw
 
 
 def _resolve_reduce_eval_mode(manifest: dict[str, Any], sources: list[dict[str, Any]]) -> tuple[str, str]:
@@ -171,7 +236,7 @@ def compact_report(
             path: Path = source["path"]
             if verify_hashes and source.get("sha256") and _sha256(path) != source["sha256"]:
                 raise CompactionError(f"sha256 mismatch: {path.name}")
-            event_type = str(source.get("event_type") or path.stem.replace("_events", ""))
+            event_type = str(source["event_type"])
             event_root = temp_root / event_type
             partition_counts: dict[str, int] = defaultdict(int)
             row_count = 0
@@ -180,7 +245,7 @@ def compact_report(
                 observed_max_batch = max(observed_max_batch, len(records))
                 groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
                 for record in records:
-                    groups[str(record.get("trade_date") or "__none__")].append(record)
+                    groups[_partition_trade_date(record.get("trade_date"))].append(record)
                 for trade_date, group in groups.items():
                     partition_dir = event_root / f"trade_date={trade_date}"
                     partition_dir.mkdir(parents=True, exist_ok=True)

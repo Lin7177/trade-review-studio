@@ -17,7 +17,7 @@ python examples/synthetic-report/generate_min01_fixture.py `
   --output examples/synthetic-report/generated
 ```
 
-生成后的报告目录为 `examples/synthetic-report/generated/report`，其中包含：
+生成后的报告目录为 `examples/synthetic-report/generated/report`。已有报告可直接打开；要重新生成请传入新的 `--output` 目录，生成器不会覆盖原报告。其中包含：
 
 ```text
 report/
@@ -38,6 +38,8 @@ report/
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r evidence_service\requirements.txt pytest
 ```
+
+`requirements.txt` 锁定已验收的 `duckdb==1.5.6` 与 `pyarrow==26.0.1`；独立 Windows venv 另以 `pytest==9.2.0` 验证整套 Python 测试。
 
 然后启动：
 

@@ -1,5 +1,6 @@
 {
   "schema_version": "1.0.0",
+  "synthetic": true,
   "strategy_id": "cb_intraday_rank_t0",
   "case_id": "synthetic-full-cut-only-20261021",
   "diag_complete": true,

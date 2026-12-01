@@ -21,6 +21,7 @@ jobs:
           python-version: '3.11'
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
+      - run: npx --no-install tsc --noEmit
       - run: npm run test:unit
       - run: npm run build
       - run: node --test tests/rendered-html.test.mjs

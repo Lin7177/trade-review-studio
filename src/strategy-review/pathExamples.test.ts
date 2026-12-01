@@ -22,7 +22,8 @@ function episode(pathKind: EpisodePathKind, index: number, complete = true): Str
     netPnl: index,
     complete,
     evidence: complete ? "Reconciled" : "Unavailable",
-    tradeIds: [],
+    fills: [],
+    openingNotional: 10000,
   };
 }
 

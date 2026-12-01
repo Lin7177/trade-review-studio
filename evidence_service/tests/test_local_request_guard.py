@@ -63,3 +63,14 @@ def test_cli_style_request_without_origin_is_allowed_on_loopback_host():
     assert result["status"] == 200
     assert result["body"]["reportPath"] == "C:\\synthetic-report"
     assert store.opened == ["C:\\synthetic-report"]
+
+
+def test_configured_local_ui_origin_is_allowed():
+    store = _StubSession()
+    result = _post(
+        {"Host": "localhost:43121", "Origin": "http://localhost:3000"},
+        store,
+    )
+
+    assert result["status"] == 200
+    assert store.opened == ["C:\\synthetic-report"]

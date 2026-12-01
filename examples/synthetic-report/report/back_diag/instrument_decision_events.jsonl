@@ -1,1 +1,1 @@
-{"trade_date":"2026-10-21","instrument_id":"999991.SZ","final_action":"BUY","gates":[{"name":"liquidity","passed":true},{"name":"rank","passed":true}],"stage_drop_counts":{}}
+{"trade_date":"2026-10-21","instrument_id":"999991.SZ","final_action":"BUY","gates":[{"name":"liquidity","passed":true},{"name":"rank","passed":true}],"stage_drop_counts":{},"synthetic":true}

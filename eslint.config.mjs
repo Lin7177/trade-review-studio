@@ -11,6 +11,13 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "dist/**",
+    ".vinext/**",
+    ".wrangler/**",
+    ".venv*/**",
+    ".pytest-temp*/**",
+    ".cli-verify/**",
+    "examples/synthetic-report/generated/**",
     "next-env.d.ts",
   ]),
 ]);
